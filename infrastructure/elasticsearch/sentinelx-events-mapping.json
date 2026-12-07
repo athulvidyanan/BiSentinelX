@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "index": {
+      "refresh_interval": "2s"
+    }
+  },
+  "mappings": {
+    "properties": {
+      "event_id": { "type": "keyword" },
+      "event_hash": { "type": "keyword" },
+      "timestamp": { "type": "date" },
+      "source_type": { "type": "keyword" },
+      "category": { "type": "keyword" },
+      "action": { "type": "keyword" },
+      "outcome": { "type": "keyword" },
+      "severity": { "type": "keyword" },
+      "source_ip": { "type": "ip" },
+      "destination_ip": { "type": "ip" },
+      "username": { "type": "keyword" },
+      "target_resource": { "type": "keyword" },
+      "bytes_transferred": { "type": "long" },
+      "rows_affected": { "type": "integer" },
+      "risk_score": { "type": "integer" },
+      "risk_level": { "type": "keyword" },
+      "is_simulated": { "type": "boolean" },
+      "message": {
+        "type": "text",
+        "fields": {
+          "keyword": { "type": "keyword", "ignore_above": 512 }
+        }
+      },
+      "raw_payload": { "type": "object", "enabled": false }
+    }
+  }
+}

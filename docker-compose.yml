@@ -1,0 +1,88 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sentinelx-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sentinelx}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sentinelx}
+      POSTGRES_DB: ${POSTGRES_DB:-sentinelx}
+    ports:
+      - "5432:5432"
+    volumes:
+      - sentinelx_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sentinelx}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    container_name: sentinelx-elasticsearch
+    profiles: ["siem-stack"]
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+    volumes:
+      - sentinelx_esdata:/usr/share/elasticsearch/data
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.15.3
+    container_name: sentinelx-logstash
+    profiles: ["siem-stack"]
+    depends_on:
+      - elasticsearch
+    ports:
+      - "5044:5044"
+      - "9600:9600"
+    volumes:
+      - ./infrastructure/logstash/pipeline/sentinelx.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+    environment:
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+      - SENTINELX_INGEST_URL=http://backend:8000/api/events/ingest
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sentinelx-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production-32chars-minimum}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sentinelx}:${POSTGRES_PASSWORD:-sentinelx}@postgres:5432/${POSTGRES_DB:-sentinelx}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      ENABLE_DEMO_ACCOUNTS: ${ENABLE_DEMO_ACCOUNTS:-true}
+      DEMO_ADMIN_EMAIL: ${DEMO_ADMIN_EMAIL:-admin@sentinelx.io}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-SentinelAdmin!2026}
+      DEMO_ANALYST_EMAIL: ${DEMO_ANALYST_EMAIL:-analyst@sentinelx.io}
+      DEMO_ANALYST_PASSWORD: ${DEMO_ANALYST_PASSWORD:-SentinelAnalyst!2026}
+      DEMO_VIEWER_EMAIL: ${DEMO_VIEWER_EMAIL:-viewer@sentinelx.io}
+      DEMO_VIEWER_PASSWORD: ${DEMO_VIEWER_PASSWORD:-SentinelViewer!2026}
+      ELASTICSEARCH_ENABLED: ${ELASTICSEARCH_ENABLED:-false}
+      ELASTICSEARCH_URL: ${ELASTICSEARCH_URL:-http://elasticsearch:9200}
+      LOGSTASH_URL: ${LOGSTASH_URL:-http://logstash:9600}
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+        VITE_WS_URL: ${VITE_WS_URL:-ws://localhost:8000}
+    container_name: sentinelx-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  sentinelx_pgdata:
+  sentinelx_esdata:
