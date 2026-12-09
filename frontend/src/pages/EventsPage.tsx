@@ -296,16 +296,16 @@ export function EventsPage({ mode, canOperate, onDataChanged, onUnauthorized }: 
       {/* Table */}
       <div className="soc-panel rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-xs table-fixed">
             <thead className="bg-slate-900/80 border-b border-slate-800 text-slate-400 uppercase tracking-wider">
               <tr>
-                <th className="py-2.5 px-3">Timestamp (UTC)</th>
-                <th className="py-2.5 px-3">Category / Action</th>
-                <th className="py-2.5 px-3">Source IP</th>
-                <th className="py-2.5 px-3">User</th>
-                <th className="py-2.5 px-3">Severity</th>
-                <th className="py-2.5 px-3">Risk</th>
-                <th className="py-2.5 px-3">Message</th>
+                <th className="py-2.5 px-2.5 w-[120px]">Time (UTC)</th>
+                <th className="py-2.5 px-2.5 w-[150px]">Category / Action</th>
+                <th className="py-2.5 px-2.5 w-[112px]">Source IP</th>
+                <th className="py-2.5 px-2.5 w-[96px]">User</th>
+                <th className="py-2.5 px-2.5 w-[82px]">Severity</th>
+                <th className="py-2.5 px-2.5 w-[96px]">Risk</th>
+                <th className="py-2.5 px-2.5">Message</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
@@ -323,23 +323,26 @@ export function EventsPage({ mode, canOperate, onDataChanged, onUnauthorized }: 
                     onClick={() => setSelectedEvent(ev)}
                     className="hover:bg-cyan-500/5 cursor-pointer transition-colors"
                   >
-                    <td className="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">
-                      {new Date(ev.timestamp).toISOString().replace("T", " ").slice(0, 19)}
+                    <td
+                      className="py-2.5 px-2.5 font-mono text-slate-300 whitespace-nowrap truncate"
+                      title={new Date(ev.timestamp).toISOString()}
+                    >
+                      {new Date(ev.timestamp).toISOString().slice(5, 19).replace("T", " ")}
                     </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap">
+                    <td className="py-2.5 px-2.5 truncate" title={`${ev.category} / ${ev.action}`}>
                       <span className="text-cyan-300 font-medium">{ev.category}</span>
                       <span className="text-slate-500"> / {ev.action}</span>
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">{ev.source_ip || "-"}</td>
-                    <td className="py-2.5 px-3 text-slate-300 whitespace-nowrap">{ev.username || "-"}</td>
-                    <td className="py-2.5 px-3 whitespace-nowrap">
+                    <td className="py-2.5 px-2.5 font-mono text-slate-300 truncate">{ev.source_ip || "-"}</td>
+                    <td className="py-2.5 px-2.5 text-slate-300 truncate">{ev.username || "-"}</td>
+                    <td className="py-2.5 px-2.5 whitespace-nowrap">
                       <SeverityBadge severity={ev.severity} />
                     </td>
-                    <td className="py-2.5 px-3">
+                    <td className="py-2.5 px-2.5">
                       <RiskScoreMeter score={ev.risk_score} />
                     </td>
-                    <td className="py-2.5 px-3 max-w-[230px]">
-                      <div className="flex items-center gap-1.5">
+                    <td className="py-2.5 px-2.5 min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0">
                         <SimulatedTag isSimulated={ev.is_simulated} />
                         <span className="truncate text-slate-200">{ev.message}</span>
                       </div>
