@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.models.models import Alert, Incident, IncidentStatus, SecurityEvent
 from app.schemas.schemas import EventIngestItem
-from app.services.detection_engine import ThreatDetectionEngine, ensure_default_rules
+from app.services.detection_engine import ThreatDetectionEngine
 from app.services.integrations import forward_to_splunk_hec, index_event_in_elasticsearch
 from app.services.normalizer import normalize_event
 
@@ -27,7 +27,6 @@ class EventProcessingPipeline:
         self.engine = ThreatDetectionEngine()
 
     def process_single(self, db: Session, item: EventIngestItem) -> ProcessedEventResult:
-        ensure_default_rules(db)
         norm = normalize_event(item)
 
         existing = db.query(SecurityEvent).filter(SecurityEvent.event_hash == norm["event_hash"]).first()

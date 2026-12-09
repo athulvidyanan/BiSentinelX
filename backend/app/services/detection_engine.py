@@ -186,6 +186,9 @@ class ThreatDetectionEngine:
 
     def evaluate(self, db: Session, event: SecurityEvent) -> DetectionEvaluation:
         rules = {r.rule_code: r for r in db.query(DetectionRule).all()}
+        if not rules:
+            ensure_default_rules(db)
+            rules = {r.rule_code: r for r in db.query(DetectionRule).all()}
         matches: List[RuleMatch] = []
         base_reasons: List[str] = []
 
