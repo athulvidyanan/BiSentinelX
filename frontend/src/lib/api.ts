@@ -1,4 +1,8 @@
-const API_BASE = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+const DEFAULT_API =
+  import.meta.env.PROD && typeof window !== "undefined"
+    ? window.location.origin
+    : "http://127.0.0.1:8000";
+const API_BASE = (import.meta.env.VITE_API_URL || DEFAULT_API).replace(/\/$/, "");
 const WS_BASE = (
   import.meta.env.VITE_WS_URL ||
   API_BASE.replace(/^https:\/\//, "wss://").replace(/^http:\/\//, "ws://")
